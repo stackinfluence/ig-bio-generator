@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Instagram Bio Generator | Stack Influence</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter+Tight:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Instrument+Serif:ital@0;1&display=swap');
+
+  :root {
+    --si-purple: #8551f5;
+    --si-purple-deep: #642eff;
+    --si-purple-light: #c3a4ff;
+    --si-purple-wash: #f0ecfb;
+    --si-pink: #ffabb9;
+    --si-pink-light: #fbe1e6;
+    --si-pink-over: #dd5290;
+    --si-ink: #141a21;
+    --si-grey: #667085;
+    --si-line: #e6e2ee;
+    --si-paper: #ffffff;
+    --si-bg: #f9f8f4;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: transparent; }
+
+  body {
+    font-family: 'Inter Tight', Arial, sans-serif;
+    color: var(--si-ink);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .si-wrap { max-width: 940px; margin: 0 auto; padding: 8px 20px 40px; }
+
+  /* ---- Input bar (the only thing above the fold) ---- */
+  .si-panel {
+    background: var(--si-paper);
+    border: 1px solid var(--si-line);
+    border-radius: 16px;
+    padding: 22px;
+  }
+
+  .si-row {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    gap: 16px;
+    align-items: end;
+  }
+  @media (max-width: 720px) {
+    .si-row { grid-template-columns: 1fr; gap: 14px; }
+  }
+
+  .si-field { display: flex; flex-direction: column; min-width: 0; }
+  .si-label { font-size: 13px; font-weight: 600; margin-bottom: 7px; color: var(--si-ink); }
+
+  .si-input, .si-select {
+    width: 100%;
+    font-family: inherit;
+    font-size: 15px;
+    color: var(--si-ink);
+    background: var(--si-bg);
+    border: 1px solid var(--si-line);
+    border-radius: 10px;
+    padding: 12px 13px;
+    transition: border-color .15s, box-shadow .15s;
+    appearance: none;
+    height: 46px;
+  }
+  .si-input::placeholder { color: #a4adba; }
+  .si-select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23667085' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 13px center;
+    padding-right: 38px;
+    cursor: pointer;
+  }
+  .si-input:focus, .si-select:focus {
+    outline: none;
+    border-color: var(--si-purple);
+    box-shadow: 0 0 0 3px var(--si-purple-wash);
+    background: var(--si-paper);
+  }
+
+  .si-actions { margin-top: 16px; }
+  .si-btn {
+    width: 100%;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 600;
+    color: #fff;
+    background: var(--si-purple);
+    border: none;
+    border-radius: 10px;
+    padding: 15px 20px;
+    cursor: pointer;
+    transition: background .15s, transform .05s;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+  }
+  .si-btn:hover:not(:disabled) { background: var(--si-purple-deep); }
+  .si-btn:active:not(:disabled) { transform: translateY(1px); }
+  .si-btn:disabled { opacity: .7; cursor: default; }
+
+  .si-spinner {
+    width: 16px; height: 16px;
+    border: 2px solid rgba(255,255,255,.4);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: si-spin .7s linear infinite;
+    display: none;
+  }
+  .si-btn.loading .si-spinner { display: inline-block; }
+  @keyframes si-spin { to { transform: rotate(360deg); } }
+
+  /* ---- Everything below is hidden until generate ---- */
+  .si-results {
+    margin-top: 26px;
+    display: none;
+  }
+  .si-results.show { display: block; animation: si-fade .3s ease both; }
+  @keyframes si-fade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+  .si-results-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+  .si-results-title {
+    font-family: 'Instrument Serif', 'Times New Roman', serif;
+    font-size: 28px;
+    font-weight: 400;
+    margin: 0;
+  }
+  .si-results-title em { font-style: italic; color: var(--si-purple); }
+  .si-again {
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--si-purple-deep);
+    background: var(--si-paper);
+    border: 1px solid var(--si-line);
+    border-radius: 8px;
+    padding: 9px 15px;
+    cursor: pointer;
+    transition: border-color .15s, background .15s;
+  }
+  .si-again:hover { border-color: var(--si-purple-light); background: var(--si-purple-wash); }
+
+  .si-bio {
+    border: 1px solid var(--si-line);
+    border-radius: 14px;
+    padding: 18px 18px 15px;
+    margin-bottom: 13px;
+    background: var(--si-paper);
+    transition: border-color .15s, box-shadow .15s;
+    animation: si-pop .3s ease both;
+  }
+  .si-bio:hover { border-color: var(--si-purple-light); box-shadow: 0 4px 18px rgba(133,81,245,.08); }
+  .si-bio:last-child { margin-bottom: 0; }
+  @keyframes si-pop { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+  .si-bio-text { font-size: 16px; white-space: pre-line; margin-bottom: 13px; }
+  .si-bio-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .si-chars { font-size: 12px; font-weight: 600; color: var(--si-grey); }
+  .si-chars.over { color: var(--si-pink-over); }
+  .si-copy {
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--si-purple-deep);
+    background: var(--si-purple-wash);
+    border: none;
+    border-radius: 8px;
+    padding: 8px 15px;
+    cursor: pointer;
+    transition: background .15s;
+  }
+  .si-copy:hover { background: #e5dcfb; }
+  .si-copy.done { background: var(--si-purple); color: #fff; }
+
+  /* ---- Loading skeletons ---- */
+  .si-skeleton {
+    border: 1px solid var(--si-line);
+    border-radius: 14px;
+    padding: 18px;
+    margin-bottom: 13px;
+    background: var(--si-paper);
+  }
+  .si-skel-line {
+    height: 13px;
+    border-radius: 6px;
+    background: linear-gradient(90deg, #eee 25%, #f5f5f5 37%, #eee 63%);
+    background-size: 400% 100%;
+    animation: si-shimmer 1.3s ease infinite;
+    margin-bottom: 9px;
+  }
+  @keyframes si-shimmer { 0% { background-position: 100% 0; } 100% { background-position: -100% 0; } }
+
+  /* ---- Error ---- */
+  .si-error {
+    display: none;
+    margin-top: 20px;
+    padding: 14px 16px;
+    border-radius: 12px;
+    background: var(--si-pink-light);
+    border: 1px solid var(--si-pink);
+    color: #8a2338;
+    font-size: 14px;
+  }
+  .si-error.show { display: block; }
+</style>
+</head>
+<body>
+<div class="si-wrap">
+
+  <!-- INPUT BAR: the only thing visible above the fold -->
+  <div class="si-panel">
+    <div class="si-row">
+      <div class="si-field">
+        <label class="si-label" for="si-about">Describe yourself or your brand</label>
+        <input class="si-input" id="si-about" type="text" placeholder="e.g. skincare creator sharing honest reviews and easy routines" maxlength="300" />
+      </div>
+      <div class="si-field">
+        <label class="si-label" for="si-tone">Tone</label>
+        <select class="si-select" id="si-tone">
+          <option value="playful">Playful</option>
+          <option value="aesthetic">Aesthetic</option>
+          <option value="bold">Bold</option>
+          <option value="professional">Professional</option>
+          <option value="warm">Warm</option>
+        </select>
+      </div>
+      <div class="si-field">
+        <label class="si-label" for="si-emoji">Emoji style</label>
+        <select class="si-select" id="si-emoji">
+          <option value="none">No emojis</option>
+          <option value="some" selected>Some emojis</option>
+          <option value="lots">Lots of emojis</option>
+        </select>
+      </div>
+    </div>
+    <div class="si-actions">
+      <button class="si-btn" id="si-generate">
+        <span class="si-spinner"></span>
+        <span class="si-btn-label">Generate bios</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ERROR -->
+  <div class="si-error" id="si-error"></div>
+
+  <!-- RESULTS: hidden until generate -->
+  <div class="si-results" id="si-results">
+    <div class="si-results-head">
+      <h2 class="si-results-title">Your <em>bios</em></h2>
+      <button class="si-again" id="si-again">Regenerate</button>
+    </div>
+    <div id="si-output"></div>
+  </div>
+
+</div>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var btn = $('si-generate');
+  var label = btn.querySelector('.si-btn-label');
+  var resultsBox = $('si-results');
+  var output = $('si-output');
+  var errorBox = $('si-error');
+  var hasGenerated = false;
+
+  // ---- Auto-resize: tell the parent Webflow page how tall the iframe should be ----
+  function postHeight() {
+    var h = document.body.scrollHeight;
+    if (window.parent) {
+      window.parent.postMessage({ siBioHeight: h }, "*");
+    }
+  }
+  var ro = new ResizeObserver(postHeight);
+  ro.observe(document.body);
+  window.addEventListener('load', postHeight);
+
+  function showError(msg) {
+    errorBox.textContent = msg;
+    errorBox.classList.add('show');
+    postHeight();
+  }
+  function clearError() {
+    errorBox.classList.remove('show');
+    errorBox.textContent = "";
+  }
+
+  function setLoading(on) {
+    if (on) {
+      btn.classList.add('loading');
+      btn.disabled = true;
+      label.textContent = "Writing bios";
+    } else {
+      btn.classList.remove('loading');
+      btn.disabled = false;
+      label.textContent = hasGenerated ? "Generate bios" : "Generate bios";
+    }
+  }
+
+  function showSkeletons() {
+    resultsBox.classList.add('show');
+    output.innerHTML = "";
+    for (var i = 0; i < 3; i++) {
+      var sk = document.createElement('div');
+      sk.className = 'si-skeleton';
+      sk.innerHTML = '<div class="si-skel-line" style="width:92%"></div>' +
+                     '<div class="si-skel-line" style="width:78%"></div>' +
+                     '<div class="si-skel-line" style="width:40%;margin-bottom:0"></div>';
+      output.appendChild(sk);
+    }
+    postHeight();
+  }
+
+  function fallbackCopy(str, cb) {
+    var ta = document.createElement('textarea');
+    ta.value = str; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(ta); if (cb) cb();
+  }
+
+  function renderBios(bios) {
+    output.innerHTML = "";
+    bios.forEach(function (bio, idx) {
+      var count = bio.length;
+      var over = count > 150;
+
+      var card = document.createElement('div');
+      card.className = 'si-bio';
+      card.style.animationDelay = (idx * 0.05) + 's';
+
+      var text = document.createElement('div');
+      text.className = 'si-bio-text';
+      text.textContent = bio;
+
+      var foot = document.createElement('div');
+      foot.className = 'si-bio-foot';
+
+      var chars = document.createElement('span');
+      chars.className = 'si-chars' + (over ? ' over' : '');
+      chars.textContent = count + '/150';
+
+      var copy = document.createElement('button');
+      copy.className = 'si-copy';
+      copy.type = 'button';
+      copy.textContent = 'Copy';
+      copy.addEventListener('click', function () {
+        var done = function () {
+          copy.textContent = 'Copied';
+          copy.classList.add('done');
+          setTimeout(function () { copy.textContent = 'Copy'; copy.classList.remove('done'); }, 1400);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(bio).then(done).catch(function () { fallbackCopy(bio, done); });
+        } else { fallbackCopy(bio, done); }
+      });
+
+      foot.appendChild(chars);
+      foot.appendChild(copy);
+      card.appendChild(text);
+      card.appendChild(foot);
+      output.appendChild(card);
+    });
+    postHeight();
+  }
+
+  function generate() {
+    var about = $('si-about').value.trim();
+    var tone = $('si-tone').value;
+    var emoji = $('si-emoji').value;
+
+    clearError();
+    if (!about) {
+      showError("Add a few words about yourself or your brand to get started.");
+      $('si-about').focus();
+      return;
+    }
+
+    setLoading(true);
+    showSkeletons();
+
+    fetch("/.netlify/functions/generate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ about: about, tone: tone, emoji: emoji })
+    })
+    .then(function (r) {
+      return r.json().then(function (data) { return { ok: r.ok, data: data }; });
+    })
+    .then(function (res) {
+      setLoading(false);
+      if (!res.ok || !res.data || !res.data.bios) {
+        showError((res.data && res.data.error) ? res.data.error : "Something went wrong. Please try again.");
+        resultsBox.classList.remove('show');
+        postHeight();
+        return;
+      }
+      hasGenerated = true;
+      renderBios(res.data.bios);
+    })
+    .catch(function () {
+      setLoading(false);
+      showError("Could not reach the generator. Check your connection and try again.");
+      resultsBox.classList.remove('show');
+      postHeight();
+    });
+  }
+
+  btn.addEventListener('click', generate);
+  $('si-again').addEventListener('click', generate);
+  $('si-about').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') { e.preventDefault(); generate(); }
+  });
+})();
+</script>
+</body>
+</html>
